@@ -1,0 +1,124 @@
+tests:
+  - name: gcp-ovn-fips-etcd-encrypt-ingress-9nodes
+    metadata:
+      wildcard:
+        ocpVersion: "{{ version }}*"
+      platform: GCP
+      clusterType: self-managed
+      benchmark.keyword: ingress-perf
+      masterNodesCount: 3
+      workerNodesCount: 9
+      networkType: OVNKubernetes
+      encrypted: true
+      fips: "true"
+      ipsec: false
+      jobType: "{{ jobtype | default('periodic') }}"
+      pullNumber: "{{ pull_number | default(0) }}"
+      not:
+        stream: okd
+        serviceMeshMode:
+          - ambient
+          - sidecar
+
+    metrics:
+      - name: passthrough_avg_rps
+        config.termination: passthrough
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+        not:
+          config.http2: true
+
+      - name: passthrough_p95_lat
+        config.termination: passthrough
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+        not:
+          config.http2: true
+
+      - name: http_avg_rps
+        config.termination: http
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+
+      - name: http_p95_lat
+        config.termination: http
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+
+      - name: reencrypt_avg_rps
+        config.termination: reencrypt
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+        not:
+          config.http2: true
+
+      - name: reencrypt_p95_lat
+        config.termination: reencrypt
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+        not:
+          config.http2: true
+
+      - name: edge_avg_rps
+        config.termination: edge
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+
+      - name: edge_p95_lat
+        config.termination: edge
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+
+      - name: passthrough_http2_avg_rps
+        config.termination: passthrough
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+        config.http2: true
+
+      - name: passthrough_http2_p95_lat
+        config.termination: passthrough
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+        config.http2: true
+
+      - name: reencrypt_http2_avg_rps
+        config.termination: reencrypt
+        metric_of_interest: total_avg_rps
+        direction: -1
+        agg:
+          agg_type: avg
+        threshold: 10
+        config.http2: true
+
+      - name: reencrypt_http2_p95_lat
+        config.termination: reencrypt
+        metric_of_interest: p95_lat_us
+        agg:
+          agg_type: avg
+        threshold: 10
+        config.http2: true
